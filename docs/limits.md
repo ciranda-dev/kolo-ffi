@@ -13,6 +13,7 @@ Every bound of kolo-ffi, with the reason for it.
 | Signals on macOS | the addon puts `SA_RESETHAND` back on Node.js's SIGINT and SIGTERM handlers after Go adds `SA_ONSTACK` | Platform: macOS drops the flag, and Ctrl-C would no longer end the process |
 | Windows | `libkolo.dll` lives next to the addon, `kolo.node`, and is loaded from there; without it, loading the package throws `kolo: cannot load libkolo.dll` | Platform: cgo needs MinGW, the addon is built by MSVC, so the Go library is a separate DLL |
 | Windows on Arm | the Electron app must be arm64: an emulated x64 Electron hangs loading the Go DLL ([golang/go#60996](https://github.com/golang/go/issues/60996)) | Platform: x64 emulation and Control Flow Guard in the host process |
+| macOS | 13 (Ventura) or later | Platform: the oldest macOS that Go 1.26 runs on |
 | Node.js | 22 or later, or Electron's own Node.js | Platform: the package uses `node:stream` and Node-API 8 |
 | Size | about 8.5 MB for the addon on macOS arm64 | The Go runtime and the Kolo libraries it carries |
 | Surface | a swarm and its streams | Scope: kolo-sync, kolo-files and the rest come when a consumer needs them |

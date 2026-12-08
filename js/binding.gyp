@@ -15,7 +15,8 @@
           "conditions": [
             ["OS=='win'", {"outputs": ["<(PRODUCT_DIR)/libkolo.dll", "<(PRODUCT_DIR)/libkolo.lib", "<(PRODUCT_DIR)/libkolo.h"]}, {"outputs": ["<(PRODUCT_DIR)/libkolo.a", "<(PRODUCT_DIR)/libkolo.h"]}]
           ],
-          "action": ["node", "build-libkolo.js", "<(OS)", "<(target_arch)", "<(PRODUCT_DIR)", "<(macos_min)"]
+          # MSBuild's $(OutDir) ends in a backslash, which would escape the closing quote of the argument.
+          "action": ["node", "build-libkolo.js", "<(OS)", "<(target_arch)", "<(PRODUCT_DIR)/.", "<(macos_min)"]
         }
       ],
       "conditions": [

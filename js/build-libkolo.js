@@ -7,8 +7,9 @@ import path from 'node:path'
 const root = path.join(import.meta.dirname, '..')
 
 if (process.argv[2] === '--inputs') {
+  // Relative and with forward slashes: gyp splits this output like a shell, at spaces and backslashes.
   const go = readdirSync(root).filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))
-  console.log(['go.mod', 'go.sum', ...go].map((f) => path.join(root, f)).join('\n'))
+  console.log(['go.mod', 'go.sum', ...go].map((f) => `../${f}`).join('\n'))
   process.exit(0)
 }
 
@@ -30,7 +31,7 @@ const run = (cmd, args) => {
 
 if (goos === 'windows') {
   const mingw = goarch === 'amd64' ? 'x86_64-w64-mingw32' : 'aarch64-w64-mingw32'
-  env.CC ??= `${mingw}-clang`
+  env.CC ??= spawnSync(`${mingw}-clang`, ['--version']).error ? `${mingw}-gcc` : `${mingw}-clang`
   const def = path.resolve(out, 'libkolo.def')
   // Quoted for the go command and again for the linker, so a folder with spaces stays one argument.
   run('go', ['build', '-buildmode=c-shared', '-trimpath', `-ldflags=-extldflags "'-Wl,--output-def,${def}'"`, '-o', path.resolve(out, 'libkolo.dll'), '.'])

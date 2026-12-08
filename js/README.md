@@ -63,7 +63,7 @@ The generated code is in [rpc/gen](rpc/gen); `npm run generate` makes it again f
 
 ## Build
 
-Go 1.26, Node.js 22 or later, and what [node-gyp](https://github.com/nodejs/node-gyp) needs: Python and a C compiler: Xcode's command line tools on macOS, `build-essential` on Linux, and on Windows Visual Studio's C++ build tools for the addon plus a MinGW-w64 compiler with `dlltool` (llvm-mingw has both) for cgo:
+Go 1.26, a Node.js that node-gyp supports (22.22.2, 24.15 or 26 and later), and what [node-gyp](https://github.com/nodejs/node-gyp) needs: Python and a C compiler: Xcode's command line tools on macOS, `build-essential` on Linux, and on Windows Visual Studio's C++ build tools for the addon plus a MinGW-w64 compiler with `dlltool` (llvm-mingw has both) for cgo:
 
 ```sh
 npm ci && npm run build && npm test
