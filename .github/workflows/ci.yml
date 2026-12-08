@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      # kolo-ffi and kolo-rpc side by side: the tests of @ciranda-dev/kolo/rpc run the kolo-rpc command.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: kolo-ffi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ciranda-dev/kolo-rpc
+          path: kolo-rpc
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: "1.26"
+          cache: true
+          cache-dependency-path: |
+            kolo-ffi/go.sum
+            kolo-rpc/go.sum
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: go, c and javascript
+        working-directory: kolo-ffi
+        run: make test
+
+      - name: generated code is up to date
+        working-directory: kolo-ffi/js
+        run: |
+          npm run generate
+          git diff --exit-code

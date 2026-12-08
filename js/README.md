@@ -1,0 +1,76 @@
+# @ciranda-dev/kolo
+
+Kolo for JavaScript: peer-to-peer connections and byte streams. One package with two entries:
+
+- `@ciranda-dev/kolo` runs Kolo inside the program, as a native Node.js addon over [kolo-ffi](https://github.com/ciranda-dev/kolo-ffi), the C interface of Kolo's Go libraries.
+- `@ciranda-dev/kolo/rpc` is the client of a separate Kolo node, a [kolo-rpc](https://github.com/ciranda-dev/kolo-rpc) process reached through its local socket.
+
+## Which one
+
+- **Inside the program** (`@ciranda-dev/kolo`): most apps. Nothing else to run; the node lives and dies with the process.
+- **A separate node** (`@ciranda-dev/kolo/rpc`): several programs that share one node and one key, or a program that must not load a native addon. Start the node with the `kolo-rpc` command; the entry is plain JavaScript and never loads the addon.
+
+Both run on Node.js 22 or later. Neither runs on Bare yet: the addon loads there, but the package uses `node:stream`, and Bare has no HTTP/2 client that takes a local socket.
+
+## Inside the program
+
+```js
+import { createHash } from "node:crypto";
+import { Node } from "@ciranda-dev/kolo";
+
+const node = await Node.open({ identity: "node.key" });
+await node.bootstrap();
+await node.join(createHash("sha256").update("my app").digest());
+
+for await (const ev of node) {
+  if (ev.kind !== "connected") continue;
+  const stream = await node.openStream(ev.publicKey);
+  stream.end("hello");
+}
+```
+
+- `Node.open({ listen, identity, bootstrap })`: a node on a UDP address (IPv4, default `0.0.0.0:0`), as the key in an `identity` file (created with mode 0600 when missing, or on Windows with its folder's access rules), with entry nodes `host:port,...` (default: the public network, once `bootstrap()` runs).
+- `join(topic, { announce, lookup, maxPeers })`, `leave(topic)`, `connect(topic, publicKey, address, from)`: find and reach peers by a 32-byte topic or a key.
+- `next()` and `for await (const ev of node)`: the events `found`, `connected`, `unreachable`, `lost` and `relay-changed`; `next()` resolves `null` once the node is closed.
+- `openStream(publicKey)`, `acceptStream(publicKey)`: a `Stream`, a Node.js `Duplex`, to a peer whose `connected` event was read. `end()` ends the send side, `destroy()` resets it.
+- `close()`: closes the node and ends its pending calls.
+
+Errors carry a `code`: `KOLO_ERR_INVALID`, `KOLO_ERR_CLOSED`, `KOLO_ERR_NOT_CONNECTED`, `KOLO_ERR_DUPLICATE`, `KOLO_ERR_REFUSED`, `KOLO_ERR_LOST`, `KOLO_ERR_TIMEOUT` or `KOLO_ERR_OTHER`. Types are in [index.d.ts](index.d.ts).
+
+## A separate node
+
+```sh
+kolo-rpc -socket /tmp/kolo/kolo.sock -identity /tmp/kolo/node.key
+```
+
+```js
+import { connect, EventKind } from "@ciranda-dev/kolo/rpc";
+
+const node = connect("/tmp/kolo/kolo.sock");
+const topic = new Uint8Array(32).fill(1);
+await node.client.join({ topic, announce: true, lookup: true });
+for await (const { event } of node.client.events({})) {
+  if (event?.kind === EventKind.CONNECTED) console.log("peer", Buffer.from(event.peer.publicKey).toString("hex"));
+}
+node.close();
+```
+
+- `connect(path)`: `client`, a [Connect](https://connectrpc.com) client of `NodeService`, generated from kolo-rpc's [node.proto](https://github.com/ciranda-dev/kolo-rpc/blob/main/proto/kolo/v1/node.proto), and `close()`, which ends its connection. It connects on the first call.
+- The calls: `identity`, `join`, `leave`, `connect`, `peers`, `events` (a stream of events), `openStream` and `acceptStream` (bytes both ways). Errors are `ConnectError`s with the node's code and message.
+- `ipcConnect(path)`: the socket alone; it sends the kolo-ipc version byte and checks the node's.
+
+The generated code is in [rpc/gen](rpc/gen); `npm run generate` makes it again from a kolo-rpc checkout (`KOLO_RPC`, by default next to kolo-ffi). Types are in [rpc/index.d.ts](rpc/index.d.ts).
+
+## Build
+
+Go 1.26 and Node.js 22 or later; [bare-make](https://github.com/holepunchto/bare-make) brings CMake, Ninja and Clang:
+
+```sh
+npm ci && npm run build && npm test
+```
+
+The tests of the `rpc` entry build the `kolo-rpc` command from the kolo-rpc checkout in `KOLO_RPC`, by default next to kolo-ffi.
+
+## License
+
+Licensed under either of the Apache License, Version 2.0 or the MIT license, at your option.

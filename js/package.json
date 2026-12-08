@@ -1,0 +1,60 @@
+{
+  "name": "@ciranda-dev/kolo",
+  "version": "0.1.0",
+  "description": "Kolo for JavaScript: peer-to-peer connections and streams, as a native Node.js addon over kolo-ffi, and a client of a separate Kolo node.",
+  "license": "Apache-2.0 OR MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ciranda-dev/kolo-ffi.git",
+    "directory": "js"
+  },
+  "homepage": "https://docs.kolo.ciranda.dev/libraries/kolo-ffi/",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./rpc": {
+      "types": "./rpc/index.d.ts",
+      "default": "./rpc/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "rpc",
+    "binding.c",
+    "CMakeLists.txt",
+    "prebuilds",
+    "LICENSE",
+    "LICENSE-MIT"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "bare-make generate && bare-make build && bare-make install",
+    "generate": "buf generate \"${KOLO_RPC:-../../kolo-rpc}\" --template buf.gen.yaml",
+    "test": "node --test test/*.test.js",
+    "test:electron": "npm ci --prefix test/electron && node test/electron/run.js",
+    "prepublishOnly": "node check-prebuilds.js"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@connectrpc/connect": "2.3.0",
+    "@connectrpc/connect-node": "2.3.0"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "1.76.0",
+    "@bufbuild/protoc-gen-es": "2.17.0",
+    "bare-make": "2.1.2",
+    "cmake-napi": "1.5.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
