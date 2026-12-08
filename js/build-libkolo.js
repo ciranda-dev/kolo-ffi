@@ -1,0 +1,41 @@
+// The Go half of binding.gyp: libkolo as a static archive, or on Windows, where cgo needs MinGW and the addon is
+// built by MSVC, as a DLL with an import library. With --inputs it prints the files the build depends on.
+import { spawnSync } from 'node:child_process'
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
+
+const root = path.join(import.meta.dirname, '..')
+
+if (process.argv[2] === '--inputs') {
+  const go = readdirSync(root).filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))
+  console.log(['go.mod', 'go.sum', ...go].map((f) => path.join(root, f)).join('\n'))
+  process.exit(0)
+}
+
+const [os, arch, out, macosMin] = process.argv.slice(2)
+const goos = { mac: 'darwin', linux: 'linux', win: 'windows' }[os]
+const goarch = { x64: 'amd64', arm64: 'arm64' }[arch]
+if (!goos || !goarch) throw new Error(`build-libkolo: no Go target for ${os} ${arch}`)
+
+const env = { ...process.env, CGO_ENABLED: '1', GOOS: goos, GOARCH: goarch }
+if (goos === 'darwin') {
+  env.CGO_CFLAGS = `-O2 -g -mmacosx-version-min=${macosMin}`
+  env.CGO_LDFLAGS = `-mmacosx-version-min=${macosMin}`
+}
+const run = (cmd, args) => {
+  const { status, error } = spawnSync(cmd, args, { cwd: root, env, stdio: 'inherit' })
+  if (error) throw error
+  if (status !== 0) process.exit(status ?? 1)
+}
+
+if (goos === 'windows') {
+  const mingw = goarch === 'amd64' ? 'x86_64-w64-mingw32' : 'aarch64-w64-mingw32'
+  env.CC ??= `${mingw}-clang`
+  const def = path.resolve(out, 'libkolo.def')
+  // Quoted for the go command and again for the linker, so a folder with spaces stays one argument.
+  run('go', ['build', '-buildmode=c-shared', '-trimpath', `-ldflags=-extldflags "'-Wl,--output-def,${def}'"`, '-o', path.resolve(out, 'libkolo.dll'), '.'])
+  // The linker's .def file has no LIBRARY line, so the DLL's name is given here, or the addon imports a nameless DLL.
+  run(`${mingw}-dlltool`, ['-D', 'libkolo.dll', '-d', def, '-l', path.resolve(out, 'libkolo.lib')])
+} else {
+  run('go', ['build', '-buildmode=c-archive', '-trimpath', '-o', path.resolve(out, 'libkolo.a'), '.'])
+}

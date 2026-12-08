@@ -691,9 +691,9 @@ keep_loaded(void) {
 }
 
 #ifdef _WIN32
-// cmake-napi's delay-load hook looks for libkolo.dll through an ANSI path of at most MAX_PATH characters, and the
-// process dies when the DLL cannot be loaded. Loading it here first, from the wide path, lets the delay load find it
-// by name, and turns a missing DLL into a JavaScript error.
+// The linker's delay-load helper looks for libkolo.dll by name, not in the addon's folder, and the process dies when
+// the DLL cannot be loaded. Loading it here first, from the addon's folder through a wide path, lets the delay load
+// find it by name, and turns a missing DLL into a JavaScript error.
 static DWORD
 load_libkolo(void) {
   enum { size = 32768 };
@@ -707,13 +707,8 @@ load_libkolo(void) {
   if (len == 0 || len >= size - sizeof name / sizeof *name) {
     err = len == 0 ? GetLastError() : ERROR_FILENAME_EXCED_RANGE;
   } else {
-    // The DLL is in the folder named after the addon, as cmake-napi installs it: x.node next to x\libkolo.dll.
-    if (len > 5 && _wcsicmp(path + len - 5, L".node") == 0) {
-      path[len - 5] = L'\0';
-    } else {
-      WCHAR *sep = wcsrchr(path, L'\\');
-      if (sep != NULL) *sep = L'\0';
-    }
+    WCHAR *sep = wcsrchr(path, L'\\');
+    if (sep != NULL) *sep = L'\0';
     memcpy(path + wcslen(path), name, sizeof name);
     if (LoadLibraryExW(path, NULL, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS) == NULL) err = GetLastError();
   }
