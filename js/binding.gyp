@@ -15,8 +15,9 @@
           "conditions": [
             ["OS=='win'", {"outputs": ["<(PRODUCT_DIR)/libkolo.dll", "<(PRODUCT_DIR)/libkolo.lib", "<(PRODUCT_DIR)/libkolo.h"]}, {"outputs": ["<(PRODUCT_DIR)/libkolo.a", "<(PRODUCT_DIR)/libkolo.h"]}]
           ],
-          # MSBuild's $(OutDir) ends in a backslash, which would escape the closing quote of the argument.
-          "action": ["node", "build-libkolo.js", "<(OS)", "<(target_arch)", "<(PRODUCT_DIR)/.", "<(macos_min)"]
+          # Named, because gyp's MSVS generator rewrites a bare argument as a path; the "." keeps MSBuild's $(OutDir),
+          # which ends in a backslash, from escaping the closing quote.
+          "action": ["node", "build-libkolo.js", "--os=<(OS)", "--arch=<(target_arch)", "--out=<(PRODUCT_DIR)/.", "--macos-min=<(macos_min)"]
         }
       ],
       "conditions": [

@@ -28,8 +28,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   `make lib` also writes the import library `build/libkolo.dll.a`. The library and the package are tested on macOS,
   Linux and Windows.
 - `npm run test:electron`: the JavaScript tests in Electron's own Node.js, part of `make test`. The package carries
-  a prebuilt addon for each platform in `prebuilds/<platform>-<arch>/` (`kolo.node`, with `libkolo.dll` on Windows), and
-  `npm publish` stops while one is missing. On Windows on Arm the Electron app must be arm64: an emulated x64
+  a prebuilt addon for each platform in `prebuilds/<platform>-<arch>/` (`kolo.node`, with `libkolo.dll` on
+  Windows), and `npm publish` stops while one is missing. On Windows on Arm the Electron app must be arm64: an emulated x64
   Electron hangs loading the Go DLL (golang/go#60996), so `test:electron` skips that one case.
 
 ### Fixed

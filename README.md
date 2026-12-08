@@ -101,7 +101,7 @@ for await (const ev of node) {
 
 `Node` has the calls of the C interface as promises (`next()` resolves `null` once the node is closed, and the node is an async iterator of its events), and a `Stream` is a Node.js `Duplex`: `end()` ends the send side, `destroy()` resets it. `close()` destroys the node's streams without an error; a stream whose peer goes away fails with `KOLO_ERR_LOST`. Errors carry the `KOLO_ERR_` name in `code`. Types are in [js/index.d.ts](js/index.d.ts).
 
-The addon is built with [node-gyp](https://github.com/nodejs/node-gyp), Node.js's tool for native addons. Building it needs Go, Node.js and what node-gyp needs: Python and a C compiler: Xcode's command line tools on macOS, `build-essential` on Linux, and on Windows Visual Studio's C++ build tools for the addon plus a MinGW-w64 compiler with `dlltool` (llvm-mingw has both) for cgo:
+The addon is built with [node-gyp](https://github.com/nodejs/node-gyp), Node.js's tool for native addons. Building it needs Go 1.26, a Node.js that node-gyp supports (22.22.2, 24.15 or 26 and later), and what node-gyp needs: Python and a C compiler (Xcode's command line tools on macOS, `build-essential` on Linux, and on Windows Visual Studio's C++ build tools for the addon plus a MinGW-w64 compiler with `dlltool` for cgo, such as llvm-mingw):
 
 ```sh
 cd js && npm ci && npm run build && npm test
@@ -128,6 +128,7 @@ npm run test:electron   # the same tests in the Node.js that Electron carries
 - **Workers.** When a Worker ends, the nodes and streams it opened are closed and its waiting calls end before it goes.
 - **Pending calls keep the process alive**, as an open socket does: close the node, or destroy the stream, to let it exit. A `Node` that is garbage-collected without `close()` is closed then.
 - **Signals on macOS.** At start, Go adds `SA_ONSTACK` to the handlers already installed for SIGINT and SIGTERM, and macOS drops their `SA_RESETHAND` on the way, so Node.js would no longer exit on Ctrl-C. The addon puts the flag back on Node's handler.
+- **macOS 13 or later.** The prebuilt addons are built with Go 1.27, which runs on macOS 13 (Ventura) and later.
 - **Size.** The addon is about 8.5 MB on macOS arm64, mostly the Go runtime and the Kolo libraries.
 - **The surface is small on purpose:** a swarm and its streams. kolo-sync, kolo-files and the rest come when a consumer needs them.
 

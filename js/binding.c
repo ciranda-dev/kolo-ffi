@@ -691,9 +691,8 @@ keep_loaded(void) {
 }
 
 #ifdef _WIN32
-// The linker's delay-load helper looks for libkolo.dll by name, not in the addon's folder, and the process dies when
-// the DLL cannot be loaded. Loading it here first, from the addon's folder through a wide path, lets the delay load
-// find it by name, and turns a missing DLL into a JavaScript error.
+// The delay load finds libkolo.dll only by name and kills the process when it is missing: load it first from the
+// addon's folder, through a wide path so any folder name works, and turn a missing DLL into a JavaScript error.
 static DWORD
 load_libkolo(void) {
   enum { size = 32768 };
