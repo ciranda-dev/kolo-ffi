@@ -5,6 +5,14 @@ Kolo for JavaScript: peer-to-peer connections and byte streams. One package with
 - `@ciranda/kolo` runs Kolo inside the program, as a native Node.js addon over [kolo-ffi](https://github.com/ciranda-dev/kolo-ffi), the C interface of Kolo's Go libraries.
 - `@ciranda/kolo/rpc` is the client of a separate Kolo node, a [kolo-rpc](https://github.com/ciranda-dev/kolo-rpc) process reached through its local socket.
 
+## Install
+
+```sh
+npm install @ciranda/kolo
+```
+
+The package carries the addon for macOS, Linux and Windows on x64 and arm64, so installing it needs no compiler.
+
 ## Which one
 
 - **Inside the program** (`@ciranda/kolo`): most apps. Nothing else to run; the node lives and dies with the process.

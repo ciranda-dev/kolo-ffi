@@ -13,7 +13,7 @@ The Kolo libraries are Go. kolo-ffi builds them into a C library, `libkolo`, wit
 | Folder | Language | Package | State |
 |---|---|---|---|
 | [.](export.go) | C | `libkolo.a`, `libkolo.so` / `libkolo.dylib` / `libkolo.dll`, `libkolo.h` | works |
-| [js/](js/) | JavaScript | `@ciranda/kolo`: a native Node.js addon, and `@ciranda/kolo/rpc`, the client of a separate node | works |
+| [js/](js/) | JavaScript | [`@ciranda/kolo`](https://www.npmjs.com/package/@ciranda/kolo) on npm: a native Node.js addon, and `@ciranda/kolo/rpc`, the client of a separate node | works |
 | | Python, Swift, Kotlin | | later |
 
 A program that would rather run Kolo as a separate process, or a server-side language with no native package, uses [kolo-rpc](https://github.com/ciranda-dev/kolo-rpc) over [kolo-ipc](https://github.com/ciranda-dev/kolo-ipc) instead. In JavaScript that client is the `@ciranda/kolo/rpc` entry of the same package.
@@ -82,6 +82,10 @@ Every call returns `KOLO_OK`, `KOLO_EOF` or a negative `KOLO_ERR_` code (`INVALI
 ## JavaScript
 
 `@ciranda/kolo` is the one JavaScript package, with two entries: `@ciranda/kolo` runs Kolo inside the program (most apps), and `@ciranda/kolo/rpc` is the client of a separate node, for several programs that share one node or a program that must not load a native addon. [js/README.md](js/README.md) shows both.
+
+```sh
+npm install @ciranda/kolo
+```
 
 ```js
 import { createHash } from "node:crypto";
