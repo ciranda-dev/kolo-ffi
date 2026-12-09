@@ -10,7 +10,7 @@ Kolo for JavaScript: peer-to-peer connections and byte streams. One package with
 - **Inside the program** (`@ciranda-dev/kolo`): most apps. Nothing else to run; the node lives and dies with the process.
 - **A separate node** (`@ciranda-dev/kolo/rpc`): several programs that share one node and one key, or a program that must not load a native addon. Start the node with the `kolo-rpc` command; the entry is plain JavaScript and never loads the addon.
 
-Both run on Node.js 22 or later. Neither runs on Bare yet: the addon loads there, but the package uses `node:stream`, and Bare has no HTTP/2 client that takes a local socket.
+Both run on Node.js 22 or later.
 
 ## Inside the program
 
@@ -63,7 +63,7 @@ The generated code is in [rpc/gen](rpc/gen); `npm run generate` makes it again f
 
 ## Build
 
-Go 1.26 and Node.js 22 or later; [bare-make](https://github.com/holepunchto/bare-make) brings CMake, Ninja and Clang:
+Go 1.26, a Node.js that node-gyp supports (22.22.2, 24.15 or 26 and later), and what [node-gyp](https://github.com/nodejs/node-gyp) needs: Python and a C compiler (Xcode's command line tools on macOS, `build-essential` on Linux, and on Windows Visual Studio's C++ build tools for the addon plus a MinGW-w64 compiler with `dlltool` for cgo, such as llvm-mingw):
 
 ```sh
 npm ci && npm run build && npm test

@@ -129,11 +129,11 @@ test('on Windows the addon loads from a folder outside the ANSI code page, and w
   try {
     const load = (addon) => spawnSync(process.execPath, ['-e', `try { console.log(require(${JSON.stringify(addon)}).abiVersion()) } catch (err) { console.log(err.message) }`], { encoding: 'utf8' })
     await cp(prebuild, join(dir, 'with'), { recursive: true })
-    const ok = load(join(dir, 'with', 'ciranda-dev__kolo.node'))
+    const ok = load(join(dir, 'with', 'kolo.node'))
     assert.equal(ok.status, 0, ok.stderr)
     assert.equal(ok.stdout.trim(), '1')
-    await cp(join(prebuild, 'ciranda-dev__kolo.node'), join(dir, 'without', 'ciranda-dev__kolo.node'), { recursive: true })
-    const missing = load(join(dir, 'without', 'ciranda-dev__kolo.node'))
+    await cp(join(prebuild, 'kolo.node'), join(dir, 'without', 'kolo.node'), { recursive: true })
+    const missing = load(join(dir, 'without', 'kolo.node'))
     assert.equal(missing.status, 0, missing.stderr)
     assert.match(missing.stdout, /cannot load libkolo\.dll/)
   } finally {
@@ -142,7 +142,7 @@ test('on Windows the addon loads from a folder outside the ANSI code page, and w
 })
 
 test('a Worker that loads the addon and ends with a call in flight closes its node', async () => {
-  const addon = fileURLToPath(new URL(`../prebuilds/${process.platform}-${process.arch}/ciranda-dev__kolo.node`, import.meta.url))
+  const addon = fileURLToPath(new URL(`../prebuilds/${process.platform}-${process.arch}/kolo.node`, import.meta.url))
   const worker = `const { parentPort } = require('node:worker_threads')
 const b = require(${JSON.stringify(addon)})
 b.nodeNew('127.0.0.1:0', null, null).then((h) => { b.nodeNext(h); parentPort.postMessage(h) })`

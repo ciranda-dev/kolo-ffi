@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { Duplex } from 'node:stream'
 
 const require = createRequire(import.meta.url)
-const binding = require(`./prebuilds/${process.platform}-${process.arch}/ciranda-dev__kolo.node`)
+const binding = require(`./prebuilds/${process.platform}-${process.arch}/kolo.node`)
 
 if (binding.abiVersion() !== 1) throw new Error('kolo: the addon does not match this package')
 

@@ -27,8 +27,6 @@
     "index.js",
     "index.d.ts",
     "rpc",
-    "binding.c",
-    "CMakeLists.txt",
     "prebuilds",
     "LICENSE",
     "LICENSE-MIT"
@@ -37,7 +35,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "bare-make generate && bare-make build && bare-make install",
+    "build": "node-gyp rebuild",
     "generate": "buf generate \"${KOLO_RPC:-../../kolo-rpc}\" --template buf.gen.yaml",
     "test": "node --test test/*.test.js",
     "test:electron": "npm ci --prefix test/electron && node test/electron/run.js",
@@ -51,9 +49,9 @@
   "devDependencies": {
     "@bufbuild/buf": "1.76.0",
     "@bufbuild/protoc-gen-es": "2.17.0",
-    "bare-make": "2.1.2",
-    "cmake-napi": "1.5.0"
+    "node-gyp": "13.2.0"
   },
+  "gypfile": false,
   "publishConfig": {
     "access": "public"
   }

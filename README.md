@@ -101,14 +101,14 @@ for await (const ev of node) {
 
 `Node` has the calls of the C interface as promises (`next()` resolves `null` once the node is closed, and the node is an async iterator of its events), and a `Stream` is a Node.js `Duplex`: `end()` ends the send side, `destroy()` resets it. `close()` destroys the node's streams without an error; a stream whose peer goes away fails with `KOLO_ERR_LOST`. Errors carry the `KOLO_ERR_` name in `code`. Types are in [js/index.d.ts](js/index.d.ts).
 
-The addon is built with Holepunch's [bare-make](https://github.com/holepunchto/bare-make) and [cmake-napi](https://github.com/holepunchto/cmake-napi), which bring CMake, Ninja and Clang with them, so building it needs only Go and Node.js:
+The addon is built with [node-gyp](https://github.com/nodejs/node-gyp), Node.js's tool for native addons. Building it needs Go 1.26, a Node.js that node-gyp supports (22.22.2, 24.15 or 26 and later), and what node-gyp needs: Python and a C compiler (Xcode's command line tools on macOS, `build-essential` on Linux, and on Windows Visual Studio's C++ build tools for the addon plus a MinGW-w64 compiler with `dlltool` for cgo, such as llvm-mingw):
 
 ```sh
 cd js && npm ci && npm run build && npm test
 npm run test:electron   # the same tests in the Node.js that Electron carries
 ```
 
-`npm run build` writes the addon of the machine it runs on to `js/prebuilds/<platform>-<arch>/`. The npm package carries one for each platform of the table below, so installing it needs no compiler: a release gathers the six folders, and `npm publish` stops while one is missing. On Windows the folder also holds `ciranda-dev__kolo/libkolo.dll`, the Go library the addon loads when it starts: keep it next to the addon when you package an app, or loading the package throws `kolo: cannot load libkolo.dll`.
+`npm run build` writes the addon of the machine it runs on to `js/prebuilds/<platform>-<arch>/`. The npm package carries one for each platform of the table below, so installing it needs no compiler: a release gathers the six folders, and `npm publish` stops while one is missing. On Windows the folder also holds `libkolo.dll`, the Go library the addon loads when it starts: keep it next to `kolo.node` when you package an app, or loading the package throws `kolo: cannot load libkolo.dll`.
 
 ## Support
 
@@ -118,7 +118,6 @@ npm run test:electron   # the same tests in the Node.js that Electron carries
 | Linux x64 | tested, and in CI | tested, and in CI |
 | Linux arm64 | tested | tested |
 | Windows x64 and arm64 | tested | tested |
-| Bare 1.40 | | the addon loads, two nodes exchange a stream through it and the process exits by itself; the package entry needs `node:stream`, so it is Node.js only for now |
 | Electron 45 | | tested on macOS, Linux and Windows arm64, in Electron's own Node.js (`npm run test:electron`), and in CI on Linux x64; on Windows on Arm the Electron app must be arm64, since an emulated x64 Electron hangs loading the Go DLL ([golang/go#60996](https://github.com/golang/go/issues/60996)) |
 | iOS, Android | | later, with Swift and Kotlin |
 
@@ -129,6 +128,7 @@ npm run test:electron   # the same tests in the Node.js that Electron carries
 - **Workers.** When a Worker ends, the nodes and streams it opened are closed and its waiting calls end before it goes.
 - **Pending calls keep the process alive**, as an open socket does: close the node, or destroy the stream, to let it exit. A `Node` that is garbage-collected without `close()` is closed then.
 - **Signals on macOS.** At start, Go adds `SA_ONSTACK` to the handlers already installed for SIGINT and SIGTERM, and macOS drops their `SA_RESETHAND` on the way, so Node.js would no longer exit on Ctrl-C. The addon puts the flag back on Node's handler.
+- **macOS 13 or later.** The prebuilt addons are built with Go 1.27, which runs on macOS 13 (Ventura) and later.
 - **Size.** The addon is about 8.5 MB on macOS arm64, mostly the Go runtime and the Kolo libraries.
 - **The surface is small on purpose:** a swarm and its streams. kolo-sync, kolo-files and the rest come when a consumer needs them.
 
