@@ -47,10 +47,14 @@ jobs:
   # A real Windows x64 machine: the Electron x64 tests that the ARM64 test VM can only emulate.
   windows:
     runs-on: windows-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
     steps:
+      # gofmt wants LF endings, and Git for Windows checks out with CRLF.
+      - run: git config --global core.autocrlf false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: kolo-ffi
