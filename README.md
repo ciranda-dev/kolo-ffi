@@ -121,8 +121,8 @@ npm run test:electron   # the same tests in the Node.js that Electron carries
 | macOS arm64 and x64 | tested | tested |
 | Linux x64 | tested, and in CI | tested, and in CI |
 | Linux arm64 | tested | tested |
-| Windows x64 and arm64 | tested | tested |
-| Electron 45 | | tested on macOS, Linux and Windows arm64, in Electron's own Node.js (`npm run test:electron`), and in CI on Linux x64; on Windows on Arm the Electron app must be arm64, since an emulated x64 Electron hangs loading the Go DLL ([golang/go#60996](https://github.com/golang/go/issues/60996)) |
+| Windows x64 and arm64 | tested, and in CI on x64 | tested, and in CI on x64 |
+| Electron 45 | | tested on macOS, Linux and Windows arm64, in Electron's own Node.js (`npm run test:electron`), and in CI on Linux x64 and Windows x64; on Windows on Arm the Electron app must be arm64, since an emulated x64 Electron hangs loading the Go DLL ([golang/go#60996](https://github.com/golang/go/issues/60996)) |
 | iOS, Android | | later, with Swift and Kotlin |
 
 ## Limits
