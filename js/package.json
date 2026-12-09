@@ -49,7 +49,7 @@
   "devDependencies": {
     "@bufbuild/buf": "1.76.0",
     "@bufbuild/protoc-gen-es": "2.17.0",
-    "node-gyp": "13.1.0"
+    "node-gyp": "13.2.0"
   },
   "gypfile": false,
   "publishConfig": {
