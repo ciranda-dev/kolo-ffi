@@ -1,0 +1,8 @@
+version: v2
+clean: true
+plugins:
+  - local: protoc-gen-es
+    out: rpc/gen
+    opt:
+      - target=js+dts
+      - import_extension=js

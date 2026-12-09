@@ -1,0 +1,9 @@
+{
+  "name": "kolo-electron-test",
+  "private": true,
+  "type": "module",
+  "description": "Runs the package's tests in Electron's own Node.js; kept apart so that npm ci in js/ does not download Electron.",
+  "devDependencies": {
+    "electron": "45.6.1"
+  }
+}
